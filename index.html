@@ -1,12 +1,21 @@
 <!--
 ================================================================================
   App:          LaGuardia Navigate File Generator for CUNY
-  Version:      1.6
+  Version:      1.7
   Released:     December 7, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v1.7  2026-12-07
+    - Sentence case for UI labels, to match Advising Metrics App 9.0 and
+      Check-in Cleanup App for CUNY 1.4: tabs are now "Assigned staff" and
+      "Category manager" (and the Step 4 hint refers to the "Category manager
+      tab"); the relationship badge reads "Exported". Navigate column names
+      (Student ID, Assigned Staff, Category), relationship-type text and
+      exported CSV values are unchanged, so "Assigned Staff" stays capitalized
+      wherever it names the column, including the Step 1 dialog title.
+    - Visual only: no logic or export changes.
   v1.6  2026-12-07
     - Visual restyle to the LaGuardia Standard Design, Mono (IBM Plex Sans and
       IBM Plex Mono; light-gray page with white 1px-framed panels; square
@@ -105,7 +114,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Navigate File Generator for CUNY v1.6</title>
+<title>Navigate File Generator for CUNY v1.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -259,7 +268,7 @@ input[type=checkbox]{accent-color:var(--ink)}
       <p class="subtitle">Turn a Navigate enrollment export into an analysis-ready file: split any Assigned Staff relationship into its own column, and flag the categories you care about.</p>
     </div>
     <div class="meta-box">
-      <b>Version:</b><span>1.6</span>
+      <b>Version:</b><span>1.7</span>
       <b>Released:</b><span>December 7, 2026</span>
       <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
     </div>
@@ -267,6 +276,10 @@ input[type=checkbox]{accent-color:var(--ink)}
   <div class="clog">
     <button class="clog-head" onclick="toggleChangelog()"><span>Version history</span><span id="clogArrow" style="font-family:var(--font-mono);font-size:11px">&#9660;</span></button>
     <div class="clog-body" id="clogBody">
+      <div class="v">v1.7 &middot; December 7, 2026</div>
+      <ul>
+        <li><strong>Sentence case:</strong> tabs now read Assigned staff and Category manager, and the relationship badge reads Exported. Column names and the export are unchanged.</li>
+      </ul>
       <div class="v">v1.6 &middot; December 7, 2026</div>
       <ul>
         <li><strong>New look:</strong> restyled to the LaGuardia Standard Design, Mono (black, gray and white, IBM Plex type, light and dark themes). Nothing else changed.</li>
@@ -316,8 +329,8 @@ input[type=checkbox]{accent-color:var(--ink)}
 <!-- ============ RESULTS ============ -->
 <div id="results" style="display:none">
   <nav class="tabs">
-    <button class="tab-btn active" data-tab="staff" onclick="showTab('staff')">Assigned Staff</button>
-    <button class="tab-btn" data-tab="cats" onclick="showTab('cats')">Category Manager</button>
+    <button class="tab-btn active" data-tab="staff" onclick="showTab('staff')">Assigned staff</button>
+    <button class="tab-btn" data-tab="cats" onclick="showTab('cats')">Category manager</button>
   </nav>
   <div id="tab-staff"></div>
   <div id="tab-cats" style="display:none"></div>
@@ -475,7 +488,7 @@ function wizGo(step){
     const total=state.rows.length;
     const cats=Object.entries(state.catStats).sort((a,b)=>a[0].localeCompare(b[0],undefined,{sensitivity:'base'}));
     title='Choose categories';
-    body=`<p style="font-size:14px;color:var(--muted);margin-bottom:12px">Tick each category to add as a <strong>Yes/No column</strong>. "Major:" entries are not listed because the Major column already carries them. You can adjust this list later on the Category Manager tab.</p>
+    body=`<p style="font-size:14px;color:var(--muted);margin-bottom:12px">Tick each category to add as a <strong>Yes/No column</strong>. "Major:" entries are not listed because the Major column already carries them. You can adjust this list later on the Category manager tab.</p>
       <div class="row" style="margin-bottom:10px"><input type="text" id="wizCatSearch" placeholder="Search categories…" oninput="wizFilterCats(this.value)" class="text-input"><button class="btn btn-secondary" onclick="wizSetMatching(true)">Select matching</button><button class="btn btn-neutral" onclick="wizSetMatching(false)">Clear matching</button><button class="btn btn-neutral" onclick="wizSetAll(true)">Select all</button><button class="btn btn-neutral" onclick="wizSetAll(false)">Clear all</button></div>
       <div id="wizCatList">${cats.map(([c,n])=>`<label class="rel-row" data-cat="${esc(c.toLowerCase())}"><input type="checkbox" value="${esc(c)}" ${state.selectedCats.has(c)?'checked':''} onchange="wizCatTick(this)"><span class="nm">${esc(c)}</span><span class="ct">${fmt(n)} students &middot; ${(n/total*100).toFixed(1)}%</span></label>`).join('')}</div>`;
     right=`<span class="result-count"><b id="wizCatSel">${state.selectedCats.size}</b> selected</span><button class="btn btn-primary" onclick="wizFinish()">Process</button>`;
@@ -558,7 +571,7 @@ function renderStaffTab(){
     const smax=staff.length?staff[0][1].size:1;
     return `<div class="dept-section" id="rel_${i}">
       <div class="dept-head" onclick="document.getElementById('rel_${i}').classList.toggle('open')">
-        <span class="chev">&#9654;</span><h3>${esc(rel)} ${sel?'<span class="badge ok" style="margin-left:8px;vertical-align:middle">exported</span>':''}</h3>
+        <span class="chev">&#9654;</span><h3>${esc(rel)} ${sel?'<span class="badge ok" style="margin-left:8px;vertical-align:middle">Exported</span>':''}</h3>
         <span class="counts">${n.toLocaleString()} students &middot; ${pct.toFixed(1)}% &middot; ${staff.length} staff</span>
       </div>
       <div class="dept-body">
